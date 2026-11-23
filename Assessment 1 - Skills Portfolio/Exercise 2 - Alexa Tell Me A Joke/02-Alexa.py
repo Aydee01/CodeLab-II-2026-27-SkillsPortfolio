@@ -13,22 +13,108 @@ img1 = ImageTk.PhotoImage(Image.open(os.path.join(base, "Alexa.png")))
 img2 = ImageTk.PhotoImage(Image.open(os.path.join(base, "ActionsBar.png")))
 img3 = ImageTk.PhotoImage(Image.open(os.path.join(base, "StatusBar.png")))
 
+
+speech = ""
+
 bckgrd = Frame(main, bg = "#FFFFFF")
 bckgrd.place(x = 0, y = 0, width = 457, height = 411)
 
 Gengar = Label(bckgrd, image = img, border = 0)
 Gengar.place(x = 41, y = 80)
+gName = Label(
+    bckgrd,
+    text = 'Aydee',
+    font = ('Terminal', 20),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w',
+)
+gName.place(x = 240, y = 188, width = 121, height = 41)
+
+gChoice = Label(
+    bckgrd,
+    text = f'> "{speech}"',                     #
+    font = ('Terminal', 8),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w',
+)
+gChoice.place(x = 240, y = 220, width = 195, height = 24)
 
 Alexa = Label(bckgrd, image = img1, border = 0)
 Alexa.place(x = 291, y = 59)
 
+aJoke = Label(
+    bckgrd,
+    text = f'> ',                     #
+    font = ('Terminal', 10),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w',
+)
+aJoke.place(x = 26, y = 52, width = 241, height = 76)
+
+aName = Label(
+    bckgrd,
+    text = 'Alexa',
+    font = ('Terminal', 20),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w',
+)
+aName.place(x = 20, y = 41, width = 121, height = 41)
+
 Status = Label(bckgrd, image = img3, border = 0)
 Status.place(x = 0, y = 276)
 
+msg = Label(
+    bckgrd,
+    text = "What Will\nYou Do?",
+    font = ('Terminal', 20, 'bold'),
+    bg = "#FFFFFF",
+)
+msg.place(x = 20, y = 311, width = 161, height = 71)
+
 Actions = Label(bckgrd, image = img2, border = 0)
-Actions.place(x = 185, y = 274)
+Actions.place(x = 185, y = 276)
 
+joke = Button(
+    bckgrd,
+    text = '"Tell me a Joke!"',
+    font = ('Terminal', 8),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w'
+)
+joke.place(x = 209, y = 319, width = 110, height = 16)
 
+punchline = Button(
+    bckgrd,
+    text = "Show Punchline",
+    font = ('Terminal', 8),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'e'
+)
+punchline.place(x = 338, y = 319, width = 96, height = 16)
 
-Label(main, text="Alexa, tell me a joke", font=("Terminal", 12)).pack()
-main.mainloop()
+nextJoke = Button(
+    bckgrd,
+    text = '"Tell me Another One!"',
+    font = ('Terminal', 8),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'w'
+)
+nextJoke.place(x = 209, y = 355, width = 141, height = 16)
+
+Quit = Button(
+    bckgrd,
+    text = "Quit",
+    font = ('Terminal', 8),
+    bg = "#ffffff",
+    border = 0,
+    anchor = 'e'
+)
+Quit.place(x = 406, y = 355, width = 28, height = 16)
+main.mainloop() 
