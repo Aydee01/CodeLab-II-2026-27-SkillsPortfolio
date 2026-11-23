@@ -11,17 +11,81 @@ def currentFrame(frame):
     frame.tkraise()
 
 def quizStart(level):
-    global difficulty, score
-    difficulty = level
+    global difficulty, score                            #get the variables needed foor initializing the quiz
+    difficulty = level                                  #depending on the user's selected difficulty, sets the whole quiz's difficulty accordingly
     score = 0
 
-    feedbackText.config(text = "")
+    feedbackText.config(text = "")                      #set all display texts to a default value at the beginning of the quiz
     questionCount.config(text = "Question 1 of 10")
     scoreValue.config(text = score)
-    questionBar.config(font = ('Arial', 24, "bold"))
+    questionBar.config(font = ('Arial', 65, "bold"))
     title.config(text = f"Difficulty: {level}")
     
     currentFrame(qMenu)
+    displayProblem()
+
+def randomInt():                                        #function to generate random numbers at a certain range
+    if difficulty == "Easy":                            #Easy difficulty will only generate single digit integers
+        return random.randint(1, 9)                             
+    elif difficulty == "Medium":                        #Medium generates only two digits integers 
+        return random.randint(10, 99)
+    elif difficulty == "Hard":                          #Hard generates only four digit integers
+        return random.randint(1000, 9999)
+
+def decideOperation():                                  #Function that randomly picks an operation 
+    return random.choice(["+", "-"])                    
+
+def displayProblem():                                   #Creates the randomised quiz based on the difficulty chosen
+    global num1, num2, operation, answer
+    num1 = randomInt()                                  #applies a random number using the randomint function for both num variables
+    num2 = randomInt()
+    operation = decideOperation()                       #picks either operations in the decideoperation function 
+
+    if operation == "+":                                #finds the answer to the given quiz based on the numbers and operations randomly chosen
+        answer = num1 + num2
+    else:
+        answer = num1 - num2
+    questionBar.config(text = f"{num1} {operation} {num2} = ?")     #sets the display text as the given problem that was made
+
+def submit():                                           #gets user answer and checks whther it's a number or if anything was inputted
+    global guess
+    try:                                                #checks if the answer given is a number
+        guess = int(answerValue.get())                  
+    except ValueError:                                  #if the the given answer isn't a number, prompts user to enter a number
+        answerValue.delete(0, END)                      
+        feedbackText.config(text = "Enter a number!", fg = "#B5322A")
+        return
+    isCorrect()                                         #calls the iscorrect function to check if the given answer is right
+
+def isCorrect():
+    global attempt, score, count, firstTry, secondTry
+    if guess == answer:                                 #checks whether the guess of the user is the correct answer
+        if attempt == 1:                                #if the user is answering on their first attempt they are given 10 points and gets recorded as a first try guess
+            score += 10
+            firstTry += 1
+        elif attempt == 2:                              #if the user is answering on their second attempt they are given 5 points and gets recorded as a second try guess
+            score += 5
+            secondTry += 1
+        scoreValue.config(text = score)                 #after the user gets a correct answer their score gets updated and are given a response that their answer was correct
+        feedbackText.config(text = "Correct!", fg = "#81B956")
+        nextQuestion()                                  #displays the next questions by generating new random problems
+    elif attempt == 1:                                  #if the user's first attempt was wrong they are given another chance and prompted a response that their answer was wrong
+        attempt = 2                                 
+        answerValue.delete(0, END)                      #deletes user's inmitial input in the entry field when their first answer is wrong
+        feedbackText.config(text = "Wrong, Try Again!", fg = "#B5322A")
+    else:                                               #after the user exhausts two attempts they are given the next problem
+        feedbackText.config(text = "Wrong again, try the next question.", fg = "#B5322A")
+        nextQuestion()                                  #displays the next questions by generating new random problems
+
+
+def nextQuestion():
+    global attempt, count 
+    attempt = 1                                         #sets the user's attempt back to 1 as it is their first attempt on a new question
+    count += 1                                          #increases count to signify another question
+
+    questionCount.config(text = f"Question {count} of 10")
+    answerValue.delete(0, END)
+    displayProblem()                                    #displays the new problem
 
 # ========= Variables ========= # 
 
@@ -29,7 +93,13 @@ difficulty = ""
 score = 0
 num1 = 0
 num2 = 0
+guess = 0
+firstTry = 0
+secondTry = 0
+count = 1
+answer = 0
 operation = ""
+attempt = 1
 
 # ========= Header ========= #
 
@@ -168,7 +238,7 @@ submitBtn = Button(
     border = 0,
     activebackground = "#8FB2E0",
     activeforeground = "#FFFFFF",
-    command = ""
+    command = lambda: submit()
 )
 submitBtn.place(x = 151, y = 524, width = 229, height = 66)
 
