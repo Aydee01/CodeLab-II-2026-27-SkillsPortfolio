@@ -7,18 +7,23 @@ main.resizable(False, False)        #prevent any resizeable changes to the windo
 
 main.title("Maths Quiz")
 
-def currentFrame(frame):
+def currentFrame(frame):            #changes the current page accordingly
     frame.tkraise()
 
 def quizStart(level):
-    global difficulty, score                            #get the variables needed foor initializing the quiz
-    difficulty = level                                  #depending on the user's selected difficulty, sets the whole quiz's difficulty accordingly
+    global difficulty, score, count, attempt, firstTry, secondTry               #get the variables needed foor initializing the quiz
+    difficulty = level                                                          #depending on the user's selected difficulty, sets the whole quiz's difficulty accordingly
+    count = 1
     score = 0
+    attempt = 1
+    firstTry = 0
+    secondTry = 0
+    sizes = {"Easy": 85, "Medium": 65, "Hard": 45}                              #key value pair giving a difficulty its appropriate size according to the amount of digits 
 
-    feedbackText.config(text = "")                      #set all display texts to a default value at the beginning of the quiz
+    feedbackText.config(text = "")                                              #set all display texts to a default value at the beginning of the quiz
     questionCount.config(text = "Question 1 of 10")
     scoreValue.config(text = score)
-    questionBar.config(font = ('Arial', 65, "bold"))
+    questionBar.config(font = ('Arial', sizes[level], "bold"))                  #have the question displayed accordingly depending on the difficulty; since Hard involves 4 digits, lower size vice versa
     title.config(text = f"Difficulty: {level}")
     
     currentFrame(qMenu)
@@ -77,6 +82,8 @@ def isCorrect():
         feedbackText.config(text = "Wrong again, try the next question.", fg = "#B5322A")
         nextQuestion()                                  #displays the next questions by generating new random problems
 
+    if count == 11:
+        displayResults()
 
 def nextQuestion():
     global attempt, count 
@@ -86,6 +93,28 @@ def nextQuestion():
     questionCount.config(text = f"Question {count} of 10")
     answerValue.delete(0, END)
     displayProblem()                                    #displays the new problem
+
+def displayResults():
+    global score, firstTry, secondTry
+    if score == 100:                                    #gives feedback on user's performance
+        message.config(text = "Congratulations! You've\ngotten a perfect score!")
+    elif score >= 50:
+        message.config(text = "Good job! Keep practising!")
+    elif score == 0:
+        message.config(text = "Wow, were you\npurposely trying to fail?")
+    else:
+        message.config(text = "Keep trying, you'll get there!")
+    
+    scoreTxtValue.config(text = score)                  #Displays the user's stats 
+    title.config(text = "Results!")
+    firstTryValue.config(text = firstTry)
+    secondTryValue.config(text = secondTry)
+    rMenu.tkraise()
+
+def tryAgain():                                         #Returns the user back into the main menu
+    title.config(text = "Maths Quiz")
+    currentFrame(menu)
+
 
 # ========= Variables ========= # 
 
@@ -121,6 +150,14 @@ title.pack()
 menu = Frame(main, bg = "#2461AF")                      #main frame where the user is given the option to pick their preferred difficulty
 menu.place(x = 62, y = 156, width = 535, height = 734)
 
+message = Label(
+    menu, 
+    text = "Select Your Difficulty", 
+    font = ('Arial', 32, "bold"),
+    bg = "#d9d9d9",
+    fg = "#353535",
+)
+message.place(x = 44, y = 58, width = 452, height = 86)
 
 # --- Buttons For Selecting Quiz Difficulty ---
 easyBtn = Button(                                         
@@ -164,16 +201,21 @@ hardBtn.place(x = 35, y = 518, width = 466, height = 136)
 
 # ========= Quiz Page ========= 
 
-qMenu = Frame(main, bg = "#2461AF")
+qMenu = Frame(main, bg = "#2461AF")                     #Frame where the whole quiz takes place in
 qMenu.place(x = 62, y = 156, width = 535, height = 734)
+
+# --- Question count Label ---
 
 questionCount = Label(
     qMenu, 
     text = "Question 1 of 10",
     font = ('Arial', 18, "bold"),
+    bg = "#d9d9d9",
     fg = "#353535", 
 )
 questionCount.place(x = 31, y = 11, width = 470, height = 29)
+
+# --- Score Display Area ---
 
 scoreArea = Frame(qMenu, bg = "#2B466B")
 scoreArea.place(x = 31, y = 63, width = 471, height = 68)
@@ -196,6 +238,8 @@ scoreValue = Label(
 )
 scoreValue.place(x = 370, y = 13, width = 90, height = 41)
 
+# --- Questions Area for displaying Problems ---
+
 questionBar = Label(
     qMenu, 
     text = f"{num1} {operation} {num2} = ?",
@@ -205,6 +249,7 @@ questionBar = Label(
 )
 questionBar.place(x = 32, y = 144, width = 472, height = 199)
 
+# --- Area for User to enter their answers ---
 
 answerBar = Label(
     qMenu, 
@@ -220,6 +265,8 @@ answerValue = Entry(
 )
 answerValue.place(x = 47, y = 376, width = 457, height = 82)
 
+# --- Feedback to User's answer ---
+
 feedbackText = Label(
     qMenu, 
     text = "", 
@@ -228,6 +275,8 @@ feedbackText = Label(
     anchor = 'w',
 )
 feedbackText.place(x = 32, y = 481, width = 470, height = 29)
+
+# --- Button for submitting User's answers ---
 
 submitBtn = Button(
     qMenu,
@@ -241,6 +290,119 @@ submitBtn = Button(
     command = lambda: submit()
 )
 submitBtn.place(x = 151, y = 524, width = 229, height = 66)
+
+# ========= Results Page ========= 
+
+rMenu = Frame(main, bg = "#2461AF")                         #Frame where the results are displayed
+rMenu.place(x = 62, y = 156, width = 535, height = 734)
+
+# --- Area to display overall feedback to User performance ---
+
+message = Label(
+    rMenu, 
+    text = "", 
+    font = ('Arial', 24, "bold"),
+    bg = "#d9d9d9",
+    fg = "#353535",
+)
+message.place(x = 44, y = 58, width = 452, height = 86)
+
+# --- Creates another Frame for displaying the User's stats ---
+
+statsArea = Frame(rMenu, bg = "#d9d9d9")
+statsArea.place(x = 32, y = 184, width = 472, height = 376)
+
+# --- User's stats ---
+
+scoreTxt = Label(
+    statsArea, 
+    text = "Score:", 
+    font = ('Arial', 24, "bold"), 
+    bg = "#d9d9d9",
+    fg = "#353535", 
+    anchor = 'w', 
+)
+scoreTxt.place(x = 30, y = 30, width = 122, height = 44)
+scoreTxtValue = Label(
+    statsArea, 
+    text = "", 
+    font = ('Arial', 24, "bold"), 
+    bg = "#d9d9d9",
+    fg = "#353535",
+    anchor = 'e'
+)
+scoreTxtValue.place(x = 311, y = 28, width = 116, height = 41)
+
+
+lineBar = Frame(statsArea, bg = "#000000") 
+lineBar.place(x = 30, y = 108, width = 410, height = 5)
+lineBar1 = Frame(statsArea, bg = "#000000")
+lineBar1.place(x = 30, y = 115, width = 410, height = 5)
+
+
+answersTxt = Label(
+    statsArea, 
+    text = "Correct Answers:", 
+    font = ('Arial', 24, "bold"), 
+    bg = "#d9d9d9",
+    fg = "#353535", 
+    anchor = "w"
+)
+answersTxt.place(x = 30, y = 148, width = 329, height = 44)
+
+firstTryTxt = Label(
+    statsArea, 
+    text = "First Try:", 
+    font = ('Arial', 24), 
+    bg = "#d9d9d9",
+    fg = "#353535", 
+    anchor = "w"
+)
+firstTryTxt.place(x = 30, y = 222, width = 212, height = 44)
+firstTryValue = Label(
+    statsArea, 
+    text = "", 
+    font = ('Arial', 24, "bold"), 
+    bg = "#d9d9d9",
+    fg = "#353535",
+    anchor = "e"
+)
+firstTryValue.place(x = 311, y = 225, width = 116, height = 41)
+
+secondTryTxt = Label(
+    statsArea, 
+    text = "Second Try:", 
+    font = ('Arial', 24), 
+    bg = "#d9d9d9",
+    fg = "#353535", 
+    anchor = "w"
+)
+secondTryTxt.place(x = 30, y = 279, width = 212, height = 44)
+secondTryValue = Label(
+    statsArea, 
+    text = "", 
+    font = ('Arial', 24, "bold"), 
+    bg = "#d9d9d9",
+    fg = "#353535",
+    anchor = 'e'
+)
+secondTryValue.place(x = 311, y = 282, width = 116, height = 41)
+
+# --- Gives the User an option to try the quiz again ---
+
+tryAgainBtn = Button(
+    rMenu,
+    text = "Try Again",
+    font = ('Arial', 24, "bold"),
+    fg = "#FFFFFF",
+    bg = "#679EE6",
+    border = 0,
+    activebackground = "#8FB2E0",
+    activeforeground = "#FFFFFF",
+    command = lambda: tryAgain()
+)
+tryAgainBtn.place(x = 151, y = 616, width = 229, height = 66)
+
 
 currentFrame(menu)                                                  #puts the main menu at the very beginning
 main.mainloop()
