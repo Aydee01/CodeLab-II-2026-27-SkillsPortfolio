@@ -1,4 +1,5 @@
 import os
+import random
 from tkinter import *
 from PIL import ImageTk, Image
 
@@ -13,8 +14,37 @@ img1 = ImageTk.PhotoImage(Image.open(os.path.join(base, "Alexa.png")))
 img2 = ImageTk.PhotoImage(Image.open(os.path.join(base, "ActionsBar.png")))
 img3 = ImageTk.PhotoImage(Image.open(os.path.join(base, "StatusBar.png")))
 
-
+jokes = []
 speech = ""
+current = ""
+
+with open(os.path.join(base, "randomJokes.txt")) as file:
+    for item in file:
+        item = item.strip()
+        if "?" in item:
+            setup, _, punch = item.partition("?")
+            jokes.append((setup + "?", punch.strip()))
+
+def tellJoke():
+    global current
+    current = random.choice(jokes)
+    aJoke.config(text = f"> {current[0]}")
+
+    speech = "Tell me a Joke!"
+    gChoice.config(text = f"> {speech}")
+
+def tellPunch():
+    global speech
+    if current:
+        aJoke.config(text = f"> {current[1]}")
+    else:
+        aJoke.config(text = "Ask me for a Joke First!")
+
+def anotherJoke():
+    tellJoke()
+
+    speech = "Tell me another Joke!"
+    gChoice.config(text = f"> {speech}")
 
 bckgrd = Frame(main, bg = "#FFFFFF")
 bckgrd.place(x = 0, y = 0, width = 457, height = 411)
@@ -23,7 +53,7 @@ Gengar = Label(bckgrd, image = img, border = 0)
 Gengar.place(x = 41, y = 80)
 gName = Label(
     bckgrd,
-    text = 'Aydee',
+    text = 'Gengar',
     font = ('Terminal', 20),
     bg = "#ffffff",
     border = 0,
@@ -84,7 +114,8 @@ joke = Button(
     font = ('Terminal', 8),
     bg = "#ffffff",
     border = 0,
-    anchor = 'w'
+    anchor = 'w',
+    command = lambda: tellJoke()
 )
 joke.place(x = 209, y = 319, width = 110, height = 16)
 
@@ -94,7 +125,8 @@ punchline = Button(
     font = ('Terminal', 8),
     bg = "#ffffff",
     border = 0,
-    anchor = 'e'
+    anchor = 'e',
+    command = lambda: tellPunch()
 )
 punchline.place(x = 338, y = 319, width = 96, height = 16)
 
@@ -104,7 +136,8 @@ nextJoke = Button(
     font = ('Terminal', 8),
     bg = "#ffffff",
     border = 0,
-    anchor = 'w'
+    anchor = 'w',
+    command = lambda: anotherJoke()
 )
 nextJoke.place(x = 209, y = 355, width = 141, height = 16)
 
@@ -114,7 +147,8 @@ Quit = Button(
     font = ('Terminal', 8),
     bg = "#ffffff",
     border = 0,
-    anchor = 'e'
+    anchor = 'e',
+    command = lambda: main.destroy()
 )
 Quit.place(x = 406, y = 355, width = 28, height = 16)
 main.mainloop() 
