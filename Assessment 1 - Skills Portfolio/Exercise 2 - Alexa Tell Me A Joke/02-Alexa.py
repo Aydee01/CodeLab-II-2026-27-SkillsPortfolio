@@ -28,7 +28,7 @@ with open(os.path.join(base, "randomJokes.txt")) as file:
 def tellJoke():
     global current
     current = random.choice(jokes)
-    aJoke.config(text = f"> {current[0]}")
+    aJoke.config(text = f"> {current[0]}", anchor = 'w', wrap = 241)
 
     speech = "Tell me a Joke!"
     gChoice.config(text = f"> {speech}")
@@ -80,9 +80,9 @@ aJoke = Label(
     font = ('Terminal', 10),
     bg = "#ffffff",
     border = 0,
-    anchor = 'w',
+    
 )
-aJoke.place(x = 26, y = 52, width = 241, height = 76)
+aJoke.place(x = 26, y = 52, width = 241, height = 90)
 
 aName = Label(
     bckgrd,
