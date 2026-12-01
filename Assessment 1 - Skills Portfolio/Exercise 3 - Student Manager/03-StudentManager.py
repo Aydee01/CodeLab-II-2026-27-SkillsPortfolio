@@ -8,8 +8,64 @@ main = Tk()
 main.geometry("1000x675")
 main.title("Student Manager")
 
-def adminClick():
-    print("Admin clicked")
+def getGrade(percent):
+    if percent >= 70:
+        return "A", A_FG, A_BG
+    elif percent >= 60:
+            return "B", B_FG, B_BG
+    elif percent >= 50:
+            return "C", C_FG, C_BG
+    elif percent >= 40:
+            return "D", D_FG, D_BG
+    else:
+          return "F", F_FG, F_BG
+
+def getPercent(data):
+     course_sum = data["mark1"] + data["mark2"] + data["mark3"]
+     percent = (data["total"] + course_sum) / 160 * 100
+     return percent
+
+
+def addRow(studentId, data):
+    row = Frame(rowsFrame, bg = "#FFFFFF", width = 775, height = 51)
+    row.pack()
+
+    # divider line at the bottom of each row
+    Frame(row, bg = "#EDEDED", height = 1).place(x = 0, y = 50, relwidth = 1)
+
+    course_sum = data["mark1"] + data["mark2"] + data["mark3"]
+    percent = getPercent(data)
+    letter, fg, bg = getGrade(percent)
+
+    def cell(text, x, anchor = "center"):
+        Label(
+            row, 
+            text = text, 
+            font = ('Arial', 12),
+            bg = "white", 
+            fg = HEADER_FG, 
+            anchor = anchor
+        ).place(x = x, y = 18, width = 109, height = 20)
+
+    cell(studentId, 16)
+    cell(data["name"], 146, anchor = "w")
+    cell(course_sum, 277)
+    cell(data["total"], 406)
+    cell(f"{percent:.0f}%", 535)
+
+
+    ctk.CTkLabel(
+        row, 
+        text = letter, 
+        font = ('Arial', 15, 'bold'),
+        fg_color = bg, 
+        text_color = fg,
+        corner_radius = 25, 
+        width = 55, 
+        height = 21,
+    ).place(x = 692, y = 15)
+
+
 
 # ========= Loading Student Data ========= # 
 
@@ -31,6 +87,10 @@ with open(os.path.join(base, "studentMarks.txt")) as file:
             "mark3": int(c),
             "total": int(total),
         }
+
+
+totalStudents = len(students)
+avgTotalPercent = sum(getPercent(i) for i in students.values()) / totalStudents 
 
 # ========= Loading Student Data ========= # 
 adminImg = Image.open(os.path.join(base, "Frame 36.png")).resize((30, 30), Image.LANCZOS)
@@ -75,7 +135,7 @@ sidebar.pack(side = "left", fill = 'y')
 adminBtn = Button(
     sidebar,
     image = admin,
-    command = adminClick,
+    command = "",
     border = 0,
     activebackground = SIDEBAR,
     bg = SIDEBAR,
@@ -165,6 +225,25 @@ indistd = Label(
 )
 indistd.place(x = 154, y = 19, width = 107, height = 18)
 
+totalStd = Label(
+    main,
+    text = "Total Students:",
+    font = ('Arial', 12),
+    bg = WINDOW_BG,
+    fg = 'black',
+)
+totalStd.place(x = 746, y = 124,)
+
+avgPercent = Label(
+    main,
+    text = "Avg. Percentage:",
+    font = ('Arial', 12),
+    bg = WINDOW_BG,
+    fg = 'black',
+)
+avgPercent.place(x = 746, y = 152,)
+
+
 #=================================================================
 
 studentManager = ctk.CTkFrame(
@@ -248,71 +327,19 @@ stdGrade.place(x = 665, y = 22, width = 109, height = 20)
 
 #=============================================================================
 
-stdFrame = Frame(
+rowsFrame = ctk.CTkScrollableFrame(
     studentManager,
-    bg = "#FFFFFF",
+    fg_color = "#FFFFFF",
+    width = 775,
+    height = 405,
+    corner_radius = 0,
 )
-stdFrame.place(x = 0, y = 64, width = 791, height = 51)
-bottomLine = Frame(stdFrame, bg = "#EDEDED", width = 791, height = 1)
-bottomLine.place(x = 0, y = 50)
+rowsFrame.place(x = 0, y = 72)
 
-stdIDVal = Label(
-    stdFrame,
-    text = "1234",
-    font = ('Arial', 12),
-    bg = "white",
-    fg = HEADER_FG,
-)
-stdIDVal.place(x = 16, y = 18, width = 109, height = 20)
-
-stdNameVal = Label(
-    stdFrame,
-    text = "John Micheal",
-    font = ('Arial', 12),
-    bg = "white",
-    fg = HEADER_FG,
-    anchor = 'w'
-)
-stdNameVal.place(x = 176, y = 18, width = 109, height = 20)
-
-stdTotalVal = Label(
-    stdFrame,
-    text = "30",
-    font = ('Arial', 12),
-    bg = 'white',
-    fg = HEADER_FG,
-)
-stdTotalVal.place(x = 277, y = 18, width = 109, height = 20)
-
-stdExamVal = Label(
-    stdFrame,
-    text = "50",
-    font = ('Arial', 12),
-    bg = 'white',
-    fg = HEADER_FG,
-)
-stdExamVal.place(x = 406, y = 18, width = 109, height = 20)
-
-stdPercVal = Label(
-    stdFrame,
-    text = "50%",
-    font = ('Arial', 12),
-    bg = 'white',
-    fg = HEADER_FG,
-)
-stdPercVal.place(x = 535, y = 18, width = 109, height = 20)
-
-stdGradeVal = ctk.CTkLabel(
-    stdFrame,
-    text = "A",
-    font = ('Arial', 15, 'bold'),
-    fg_color = A_BG,
-    text_color = A_FG,
-    corner_radius = 25, 
-    width = 55, 
-    height = 21,
-)
-stdGradeVal.place(x = 692, y = 18)
+for studentId, data in students.items():
+    addRow(studentId, data)
+totalStd.config(text = f"Total Students: {totalStudents}")
+avgPercent.config(text = f"Avg. Percentage: {avgTotalPercent:.0f}%")
 
 main.mainloop()
 
